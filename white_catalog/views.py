@@ -774,6 +774,7 @@ def _subcategory_detail_context(request, subcategory, category=None):
         "subcategory": subcategory,
         "subcategory_images": subcategory.images.all(),
         "gallery_images": _product_gallery_images(subcategory),
+        "product_video": _product_video(subcategory),
         "catalog_user": catalog_user,
         "show_variant_ordering": show_variant_ordering,
         "show_color_ordering": show_color_ordering,
@@ -846,6 +847,19 @@ def _product_gallery_images(subcategory):
                .select_related("color")):
         add(cv.image, cv.color.name)
     return images
+
+
+def _product_video(subcategory):
+    """Desktop + mobile video URLs; either one stands in for the other when missing."""
+    desktop = subcategory.video_desktop.url if subcategory.video_desktop else ""
+    mobile = subcategory.video_mobile.url if subcategory.video_mobile else ""
+    if not (desktop or mobile):
+        return None
+    return {
+        "desktop": desktop or mobile,
+        "mobile": mobile or desktop,
+        "poster": subcategory.video_poster.url if subcategory.video_poster else "",
+    }
 
 
 def subcategory_detail(request, category_slug, subcategory_slug):

@@ -242,6 +242,10 @@ class WhiteSubcategoryAdmin(admin.ModelAdmin):
 		("מחירים", {
 			"fields": ("unit_price", "simple_price_label", "online_price"),
 		}),
+		("סרטון מוצר", {
+			"fields": ("video_desktop", "video_mobile", "video_poster"),
+			"description": "הסרטון מוצג ראשון בגלריה, מתנגן אוטומטית בלי קול ובלולאה. מומלץ לדחוס לפני העלאה (עד ~10MB).",
+		}),
 		("פרטים נוספים", {
 			"fields": ("marketing_description", "information", "pattern_and_branding", "fabric_production", "sizes"),
 			"classes": ("wide",)

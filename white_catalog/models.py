@@ -1,6 +1,6 @@
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 from django.contrib.auth.hashers import make_password, check_password
@@ -106,6 +106,26 @@ class WhiteSubcategory(models.Model):
 	)
 	online_price = models.DecimalField("מחיר לצרכן דיגיטלי (כולל מע\"מ)", max_digits=10, decimal_places=2, blank=True, null=True, help_text="מחיר מומלץ ללקוח הסופי במארז — כולל מע״מ. אם לגרסה יש מחיר משלה, הוא גובר בייצוא.")
 	image = models.ImageField("תמונה ראשית", upload_to="white_catalog/subcategories/", blank=True, null=True, help_text="תמונה ראשית - מוצגת בכרטיס התת-קטגוריה")
+	video_desktop = models.FileField(
+		"סרטון דסקטופ (לרוחב)",
+		upload_to="white_catalog/subcategories/videos/",
+		blank=True,
+		validators=[FileExtensionValidator(["mp4", "webm", "mov"])],
+		help_text="סרטון 16:9 שמוצג ראשון בגלריה במחשב. אם אין סרטון מובייל, יוצג גם בטלפון",
+	)
+	video_mobile = models.FileField(
+		"סרטון מובייל (לגובה)",
+		upload_to="white_catalog/subcategories/videos/",
+		blank=True,
+		validators=[FileExtensionValidator(["mp4", "webm", "mov"])],
+		help_text="סרטון 9:16 שמוצג ראשון בגלריה בטלפון. אם אין סרטון דסקטופ, יוצג גם במחשב",
+	)
+	video_poster = models.ImageField(
+		"תמונת פתיחה לסרטון",
+		upload_to="white_catalog/subcategories/videos/",
+		blank=True,
+		help_text="אופציונלי — מוצגת עד שהסרטון נטען וכתמונה הממוזערת שלו",
+	)
 	order = models.PositiveIntegerField("סדר תצוגה", default=0, help_text="מספר קטן = קודם")
 	slug = models.SlugField("Slug", max_length=200, unique=True, blank=True, help_text="יוצר אוטומטית מהשם")
 	created = models.DateTimeField(auto_now_add=True)

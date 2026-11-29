@@ -540,15 +540,22 @@
                 <!-- Subcategory Images (Right Side) -->
                 <div class="product-images">
                     <!-- Main Image Display with Navigation Arrows -->
-                    <div class="product-main-image">
+                    <div class="product-main-image{% if product_video %} has-video{% endif %}">
+                        {% if product_video %}
+                            <video id="mainVideo" class="product-main-video" autoplay muted loop playsinline preload="metadata"
+                                   {% if product_video.poster %}poster="{{ product_video.poster }}"{% endif %}
+                                   data-src-desktop="{{ product_video.desktop }}"
+                                   data-src-mobile="{{ product_video.mobile }}"
+                                   aria-label="סרטון {{ subcategory.name }}"></video>
+                        {% endif %}
                         {% if gallery_images %}
-                            <img id="mainImage" src="{{ gallery_images.0.url }}" alt="{{ gallery_images.0.alt|default:subcategory.name }}" />
-                        {% else %}
+                            <img id="mainImage" src="{{ gallery_images.0.url }}" alt="{{ gallery_images.0.alt|default:subcategory.name }}"{% if product_video %} hidden{% endif %} />
+                        {% elif not product_video %}
                             <div class="product-placeholder">{{ subcategory.name }}</div>
                         {% endif %}
-                        
+
                         <!-- Navigation Arrows -->
-                        {% if gallery_images %}
+                        {% if gallery_images or product_video %}
                             <button class="image-nav-arrow image-nav-next" onclick="navigateImage(1)" aria-label="תמונה הבאה">
                                 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <polyline points="15 18 9 12 15 6"></polyline>
@@ -563,11 +570,21 @@
                     </div>
                     
                     <!-- Thumbnail Gallery -->
-                    {% if gallery_images %}
+                    {% if gallery_images or product_video %}
                         <div class="thumbnails-wrapper">
                             <div class="product-thumbnails">
+                                {% if product_video %}
+                                    <div class="thumbnail thumbnail-video active" onclick="showGalleryItem(0)" role="button" aria-label="הצג סרטון">
+                                        {% if product_video.poster %}
+                                            <img src="{{ product_video.poster }}" alt="סרטון {{ subcategory.name }}" />
+                                        {% else %}
+                                            <video src="{{ product_video.desktop }}#t=1" muted playsinline preload="metadata" aria-hidden="true"></video>
+                                        {% endif %}
+                                        <span class="thumbnail-play" aria-hidden="true"></span>
+                                    </div>
+                                {% endif %}
                                 {% for img in gallery_images %}
-                                    <div class="thumbnail{% if forloop.first %} active{% endif %}" onclick="changeImage('{{ img.url }}', this)">
+                                    <div class="thumbnail{% if forloop.first and not product_video %} active{% endif %}" onclick="changeImage('{{ img.url }}', this)">
                                         <img src="{{ img.url }}" alt="{{ img.alt|default:subcategory.name }}" />
                                     </div>
                                 {% endfor %}
@@ -1282,7 +1299,12 @@
                                     const cv = byId[id];
                                     if (cv && cv.image_url) {
                                         const mainImage = document.getElementById('mainImage');
-                                        if (mainImage) mainImage.src = cv.image_url;
+                                        const mainVideo = document.getElementById('mainVideo');
+                                        if (mainImage) {
+                                            if (mainVideo) { mainVideo.hidden = true; mainVideo.pause(); }
+                                            mainImage.hidden = false;
+                                            mainImage.src = cv.image_url;
+                                        }
                                         document.querySelectorAll('.thumbnail').forEach(function(t) { t.classList.remove('active'); });
                                     }
                                 }
@@ -1824,37 +1846,56 @@
     const images = [
         {% for img in gallery_images %}'{{ img.url }}'{% if not forloop.last %},{% endif %}{% endfor %}
     ];
+    // When the product has a video it is gallery item 0 and the images follow it.
+    const mainVideo = document.getElementById('mainVideo');
+    const videoOffset = mainVideo ? 1 : 0;
+    const galleryCount = images.length + videoOffset;
     let currentIndex = 0;
-    
-    function changeImage(imageSrc, thumbnail) {
-        // Update main image
-        document.getElementById('mainImage').src = imageSrc;
-        
-        // Update current index
-        currentIndex = images.indexOf(imageSrc);
-        
-        // Update active thumbnail
-        const thumbnails = document.querySelectorAll('.thumbnail');
-        thumbnails.forEach(t => t.classList.remove('active'));
-        if (thumbnail) {
-            thumbnail.classList.add('active');
+
+    // Landscape video on desktop, portrait on phones.
+    const mobileVideoQuery = window.matchMedia('(max-width: 768px)');
+    function pickVideoSource() {
+        if (!mainVideo) return;
+        const src = mobileVideoQuery.matches ? mainVideo.dataset.srcMobile : mainVideo.dataset.srcDesktop;
+        if (mainVideo.getAttribute('src') === src) return;
+        mainVideo.src = src;
+        if (!mainVideo.hidden) mainVideo.play().catch(() => {});
+    }
+    if (mainVideo) {
+        pickVideoSource();
+        if (mobileVideoQuery.addEventListener) {
+            mobileVideoQuery.addEventListener('change', pickVideoSource);
+        } else if (mobileVideoQuery.addListener) {
+            mobileVideoQuery.addListener(pickVideoSource);
         }
     }
-    
-    function navigateImage(direction) {
-        if (images.length === 0) return;
-        
-        // Calculate new index with wrapping
-        currentIndex = (currentIndex + direction + images.length) % images.length;
-        
-        // Update main image
-        document.getElementById('mainImage').src = images[currentIndex];
-        
-        // Update active thumbnail
-        const thumbnails = document.querySelectorAll('.thumbnail');
-        thumbnails.forEach((t, index) => {
-            t.classList.toggle('active', index === currentIndex);
+
+    function showGalleryItem(index) {
+        if (galleryCount === 0) return;
+        currentIndex = index;
+        const isVideo = mainVideo && index === 0;
+        const mainImage = document.getElementById('mainImage');
+        if (mainVideo) {
+            mainVideo.hidden = !isVideo;
+            if (isVideo) mainVideo.play().catch(() => {});
+            else mainVideo.pause();
+        }
+        if (mainImage) {
+            mainImage.hidden = !!isVideo;
+            if (!isVideo) mainImage.src = images[index - videoOffset];
+        }
+        document.querySelectorAll('.thumbnail').forEach((t, i) => {
+            t.classList.toggle('active', i === currentIndex);
         });
+    }
+
+    function changeImage(imageSrc, thumbnail) {
+        showGalleryItem(images.indexOf(imageSrc) + videoOffset);
+    }
+
+    function navigateImage(direction) {
+        if (galleryCount === 0) return;
+        showGalleryItem((currentIndex + direction + galleryCount) % galleryCount);
     }
     
     // Keyboard navigation
