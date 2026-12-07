@@ -2251,7 +2251,7 @@ class WhiteOrderSendToFactoryTests(TestCase):
 
     def test_order_page_links_to_send_page(self):
         resp = self.client.get(self.change_url)
-        self.assertContains(resp, self.url)
+        self.assertContains(resp, f'<form method="post" action="{self.url}"')
         self.assertContains(resp, "שלח להזמנות")
 
     def test_preview_shows_factory_lines_without_writing(self):
