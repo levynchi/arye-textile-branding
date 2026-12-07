@@ -162,6 +162,34 @@ def preview_rows(order) -> list:
     return rows
 
 
+def priced_lines(order) -> list:
+    """The order's lines as the factory names them, each with what this customer pays.
+
+    ``unit_price`` is per single garment (the pack price divided by the pack size), which is
+    how the desktop app prices a Rivhit quote line; ``line_total`` is the exact line amount.
+    """
+    out = []
+    for row in preview_rows(order):
+        item, line = row["item"], row["line"]
+        pack_quantity = int(item.pack_quantity or 1) or 1
+        pack_price = item.unit_price or 0
+        out.append({
+            "product": line["product"],
+            "size": line["size"],
+            "fabric_type": line["fabric_type"],
+            "fabric_color": line["fabric_color"],
+            "packaging": line["packaging"],
+            "quantity": line["quantity"],
+            "total_units": line["total_units"],
+            "unit_price": str(round(pack_price / pack_quantity, 2)),
+            "pack_price": str(pack_price),
+            "line_total": str(item.get_line_total()),
+            "barcode": (item.barcode or "").strip(),
+            "site_product": item.product_name,
+        })
+    return out
+
+
 def order_notes(order) -> str:
     parts = [(order.notes or "").strip(), (order.admin_notes or "").strip()]
     return " | ".join(part for part in parts if part)

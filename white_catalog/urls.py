@@ -28,6 +28,7 @@ urlpatterns = [
     # JSON API for the desktop app (token-authenticated) — must come before the slug catch-alls
     path("api/export-meta/", api.export_meta, name="api_export_meta"),
     path("api/variants/import/", api.import_variants, name="api_import_variants"),
+    path("api/orders/<str:order_number>/lines/", api.order_lines, name="api_order_lines"),
     # Standalone subcategory — must come before category_detail
     re_path(r"^product/(?P<subcategory_slug>[\w\-]+)/$", views.standalone_subcategory_detail, name="standalone_subcategory_detail"),
     re_path(r"^(?P<category_slug>[\w\-]+)/$", views.category_detail, name="category_detail"),

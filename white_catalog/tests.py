@@ -2249,6 +2249,32 @@ class WhiteOrderSendToFactoryTests(TestCase):
     def _sent(self):
         return next(o for o in self.github.data()["orders"] if o["order_number"] == self.order.order_number)
 
+    @override_settings(WHITE_CATALOG_API_TOKEN="desk-token")
+    def test_order_lines_api_returns_customer_prices_per_unit(self):
+        url = reverse("white_catalog:api_order_lines", args=[self.order.order_number])
+        self.assertEqual(self.client.get(url).status_code, 403)
+        resp = self.client.get(url, HTTP_X_API_TOKEN="desk-token")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data["order_number"], self.order.order_number)
+        self.assertEqual(data["customer"], "טוילנד")
+        lines = {(l["product"], l["size"]): l for l in data["lines"]}
+        bodysuit = lines[("בגד גוף ש.א", "3-6")]
+        self.assertEqual(bodysuit["fabric_type"], "פלנל")
+        self.assertEqual(bodysuit["total_units"], 12)
+        self.assertEqual(bodysuit["unit_price"], "9.70")  # 29.10 for a pack of 3
+        self.assertEqual(bodysuit["pack_price"], "29.10")
+        self.assertEqual(bodysuit["line_total"], "116.40")
+        self.assertEqual(bodysuit["barcode"], "5001")
+        sheet = lines[("סדין עגלה", "")]
+        self.assertEqual(sheet["fabric_color"], "חום עתיק")
+        self.assertEqual(sheet["unit_price"], "12.10")
+
+    @override_settings(WHITE_CATALOG_API_TOKEN="desk-token")
+    def test_order_lines_api_unknown_order(self):
+        url = reverse("white_catalog:api_order_lines", args=["ORD-00000000-99999"])
+        self.assertEqual(self.client.get(url, HTTP_X_API_TOKEN="desk-token").status_code, 404)
+
     def test_order_page_links_to_send_page(self):
         resp = self.client.get(self.change_url)
         self.assertContains(resp, f'<form method="post" action="{self.url}"')

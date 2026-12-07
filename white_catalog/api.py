@@ -15,10 +15,12 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
+from . import factory_orders
 from .models import (
 	WhiteColor,
 	WhiteColorVariant,
 	WhiteFabricType,
+	WhiteOrder,
 	WhiteProductVariant,
 	WhiteSizeType,
 	WhiteSubcategory,
@@ -64,6 +66,28 @@ def export_meta(request):
 		'products': products,
 		'fabric_types': fabric_types,
 		'size_types': size_types,
+	})
+
+
+@require_GET
+def order_lines(request, order_number):
+	"""Return a website order's lines with the prices this customer pays (after their discount).
+
+	The desktop app uses it to price a Rivhit quote from the order instead of from list prices.
+	"""
+	if not _token_valid(request):
+		return _forbidden()
+	order = (
+		WhiteOrder.objects.select_related('user').prefetch_related('items')
+		.filter(order_number=(order_number or '').strip()).first()
+	)
+	if order is None:
+		return JsonResponse({'error': 'order not found'}, status=404)
+	return JsonResponse({
+		'order_number': order.order_number,
+		'customer': (order.user.company_name or '').strip(),
+		'total_amount': str(order.total_amount),
+		'lines': factory_orders.priced_lines(order),
 	})
 
 
