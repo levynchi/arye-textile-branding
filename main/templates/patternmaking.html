@@ -6,7 +6,7 @@
 <title>תדמיתנות | אריה טקסטיל</title>
 <meta name="description" content="ב־אריה טקסטיל אנחנו מתמחים בתדמיתנות מקצועית שמתרגמת כל רעיון לבגד מדויק ונוח ללבישה. עם ניסיון של יותר מ־70 שנה, אנחנו יודעים להפוך סקיצה או השראה לג">
 <link rel="icon" href="{% static 'site2026/logo/arye-dark.svg' %}">
-<link rel="stylesheet" href="{% static 'site2026/css/site.css' %}?v=f968a383">
+<link rel="stylesheet" href="{% static 'site2026/css/site.css' %}?v=bca00c19">
 </head>
 <body>
 <a class="skip" href="#main">דלג לתוכן</a>
@@ -35,7 +35,7 @@
     <label class="fl w"><textarea name="message" rows="3" placeholder=" ">{{ contact_form.message.value|default:'' }}</textarea><b>תיאור הבקשה</b></label>
     <p class="err w" role="alert">{% if contact_form.errors %}צריך למלא שם מלא וכתובת אימייל תקינה.{% endif %}</p>
     {% for m in messages %}<p class="sent w" role="status">{{ m }}</p>{% endfor %}
-    <div class="send w"><button class="btn btn-y big-btn" value="wa">שליחה בוואטסאפ<i aria-hidden="true"><svg viewBox="0 0 22 22" stroke="currentColor" stroke-width="2.500" fill="none" aria-hidden="true"><path d="M18 11H4M10 5l-6 6 6 6"/></svg></i></button><button class="mail" value="mail">או שליחה במייל</button></div>
+    <div class="send w"><button class="btn btn-y big-btn" value="mail">שליחה במייל<i aria-hidden="true"><svg viewBox="0 0 22 22" stroke="currentColor" stroke-width="2.500" fill="none" aria-hidden="true"><path d="M18 11H4M10 5l-6 6 6 6"/></svg></i></button><button class="other" value="wa">או שליחה בוואטסאפ</button></div>
   </form>
 </section>
 </main>
@@ -50,6 +50,6 @@
 </footer>
 <div class="a11y"><button aria-label="כלי נגישות" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.500" r="1.600" fill="currentColor"/><path d="M4.500 9c5 1.300 10 1.300 15 0M12 10v4.500M12 14l-3.500 6.500M12 14l3.500 6.500"/></svg></button>
   <div hidden><button data-a="up">הגדלת טקסט</button><button data-a="down">הקטנת טקסט</button><button data-t="gray">גווני אפור</button><button data-t="inv">ניגודיות הפוכה</button><button data-t="links">הדגשת קישורים</button><button data-t="plain">פונט קריא</button><button data-t="still">עצירת תנועה</button><button data-a="reset">איפוס</button></div></div>
-<script src="{% static 'site2026/js/site.js' %}?v=f968a383"></script>
+<script src="{% static 'site2026/js/site.js' %}?v=bca00c19"></script>
 </body>
 </html>

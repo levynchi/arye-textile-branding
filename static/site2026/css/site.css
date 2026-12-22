@@ -108,8 +108,8 @@ form .w{grid-column:1/-1}
 .sent{margin:0;padding:12px 16px;border-radius:12px;background:#e6f3ea;color:#1c5a34;font-weight:700}
 .err:empty{display:none}
 .send{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
-.send .mail{border:0;background:none;padding:12px 2px;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:var(--yellow)}
-.send .mail:hover{text-decoration-color:var(--ink)}
+.send .other{border:0;background:none;padding:12px 2px;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:var(--yellow)}
+.send .other:hover{text-decoration-color:var(--ink)}
 
 /* accessibility */
 .a11y{position:fixed;bottom:18px;inset-inline-end:18px;z-index:50}
@@ -314,7 +314,7 @@ html.still .burger *,html.still .top nav,html.still .top::after,html.still .tile
   .fl{padding-top:16px}.fl b{top:22px;font-size:1.0625rem}.fl input,.fl textarea{font-size:1.0625rem;padding-bottom:8px}
   .fl :focus~b,.fl :not(:placeholder-shown)~b{transform:translateY(-22px) scale(.8)}
   .fl textarea{min-height:44px;max-height:180px;height:auto;field-sizing:content;resize:none}
-  .send{gap:4px 12px;margin-top:6px}.send .big-btn{min-height:52px;padding:0 16px 0 6px;gap:9px;font-size:1.0625rem}.send .big-btn i{width:40px;height:40px}.send .mail{font-size:.9375rem;padding-inline:0}
+  .send{gap:4px 12px;margin-top:6px}.send .big-btn{min-height:52px;padding:0 16px 0 6px;gap:9px;font-size:1.0625rem}.send .big-btn i{width:40px;height:40px}.send .other{font-size:.9375rem;padding-inline:0}
   .f-g{grid-template-columns:1fr}.f-g ul{display:none}
   /* under the dashed line: icons on one row, the two links on the next, all on the right edge; the left stays free for the accessibility button */
   .f-e{margin-top:28px;padding-top:26px;gap:18px 0}
