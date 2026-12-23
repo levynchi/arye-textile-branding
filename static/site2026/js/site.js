@@ -73,12 +73,28 @@ if(box){let set=[],at=0;const show=i=>{at=(i+set.length)%set.length;const s=$('i
 
 /* contact: opens a ready WhatsApp message. The second button opens a mail, and on the server (data-server) it sends the form itself, which needs an email address */
 if($('.sent'))addEventListener('load',()=>$('#contact').scrollIntoView());
+/* the notice over the form: opens on the click itself, and says "sent" only once the server has confirmed it */
+const note=$('#form')&&document.createElement('div');
+if(note){note.className='note';note.setAttribute('role','status');$('#form').append(note)}
+const say=(k,html)=>{note.dataset.k=k;note.innerHTML=html};
+async function sendMail(f,d){if(f.classList.contains('noted'))return;
+  say('wait','<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/></svg><strong>שולחים את ההודעה</strong>');f.classList.add('noted');
+  const rest=[...f.children].filter(x=>x!==note);rest.forEach(x=>x.inert=true);
+  const back=()=>{f.classList.remove('noted');rest.forEach(x=>x.inert=false)};
+  const stop=new AbortController,t=setTimeout(()=>stop.abort(),25000);let ok=false,bad='';
+  try{const [r]=await Promise.all([fetch(location.pathname,{method:'POST',body:d,signal:stop.signal}),new Promise(r=>setTimeout(r,900))]);
+    const h=new DOMParser().parseFromString(await r.text(),'text/html');ok=r.ok&&!!h.querySelector('.sent');bad=h.querySelector('.err')?.textContent.trim()||''}catch{}
+  clearTimeout(t);
+  if(!ok){back();$('.err').textContent=bad||'לא קיבלנו אישור שההודעה נשלחה. אפשר לנסות שוב, לשלוח בוואטסאפ או להתקשר: 052\u2060-\u20608086466.';return $('.big-btn',f).focus()}
+  f.reset();$('.sent')?.remove();
+  say('done','<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/><path pathLength="1" d="M25 41l11 11 20-23"/></svg><strong tabindex="-1">ההודעה נשלחה</strong><p>תודה שפניתם אלינו, נחזור אליכם בהקדם.</p><button type="button" class="other">שליחת הודעה נוספת</button>');
+  $('strong',note).focus({preventScroll:true});$('button',note).onclick=()=>{back();f.elements.full_name.focus({preventScroll:true})}}
 if($('#form'))$('#form').onsubmit=e=>{const f=e.target,srv='server' in f.dataset,mail=e.submitter?.value==='mail',NM=srv?'full_name':'name',MS=srv?'message':'msg',v=k=>f.elements[k].value.trim(),bad=[];e.preventDefault();
   for(const k of [NM,'email','phone']){const el=f.elements[k],ok=el.checkValidity()&&(k==='email'?!(srv&&mail)||v(k):v(k));el.setAttribute('aria-invalid',!ok);if(!ok)bad.push(el)}
   $('.err').textContent=bad.length?(bad[0].name==='email'?(v('email')?'כתובת האימייל לא תקינה.':'צריך למלא אימייל כדי לשלוח במייל.'):'צריך למלא שם מלא וטלפון כדי שנוכל לחזור אליכם.'):'';
   if(bad.length)return bad[0].focus();
   const topics=$$('[name=topic]:checked',f).map(x=>x.value).join(', ');
-  if(srv&&mail){if(f.dataset.sent)return;f.dataset.sent=1;if(topics)f.elements[MS].value=`נושא: ${topics}\n${v(MS)}`.trim();return f.submit()}
+  if(srv&&mail){const d=new FormData(f);if(topics)d.set(MS,`נושא: ${topics}\n${v(MS)}`.trim());return sendMail(f,d)}
   const t=[`שלום, הגעתי מהאתר.`,`שם: ${v(NM)}`,`טלפון: ${v('phone')}`,v('company')&&`חברה: ${v('company')}`,v('email')&&`אימייל: ${v('email')}`,topics&&`נושא: ${topics}`,v(MS)&&`\n${v(MS)}`].filter(Boolean).join('\n');
   mail?location.href=`mailto:Arye.Textile@gmail.com?subject=${encodeURIComponent('פנייה מהאתר: '+v(NM))}&body=${encodeURIComponent(t)}`:open(`https://wa.me/972528086466?text=${encodeURIComponent(t)}`,'_blank','noopener')};
 

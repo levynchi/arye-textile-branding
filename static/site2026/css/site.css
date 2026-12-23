@@ -85,7 +85,7 @@ dialog .x{position:fixed;top:18px;inset-inline-start:18px}
 .talk p{font-size:1.125rem}
 .talk .tel{display:block;width:max-content;direction:ltr;font:800 clamp(1.9rem,3.5vw,3.2rem)/1.1 var(--display);letter-spacing:-.02em;color:var(--yellow);text-decoration:none;margin:2px 0 10px}
 .talk .tel:hover{color:#fff}
-form{display:grid;grid-template-columns:1fr 1fr;gap:26px 28px;background:#fff;color:var(--ink);border-radius:26px;padding:clamp(26px,3.4vw,50px);box-shadow:0 30px 70px rgba(14,20,38,.38)}
+form{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:26px 28px;background:#fff;color:var(--ink);border-radius:26px;padding:clamp(26px,3.4vw,50px);box-shadow:0 30px 70px rgba(14,20,38,.38)}
 form .w{grid-column:1/-1}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
 .pick legend{font-weight:700;font-size:1.25rem;margin-bottom:12px;padding:0}
@@ -107,6 +107,17 @@ form .w{grid-column:1/-1}
 .err{color:#9c3f18;font-weight:600}
 .sent{margin:0;padding:12px 16px;border-radius:12px;background:#e6f3ea;color:#1c5a34;font-weight:700}
 .err:empty{display:none}
+.note{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:#fff;border:6px solid var(--yellow);border-radius:inherit;clip-path:inset(0 0 100%);visibility:hidden;transition:clip-path .6s cubic-bezier(.45,.05,.3,1),visibility 0s .6s}
+.noted .note{clip-path:inset(0);visibility:visible;transition:clip-path .6s cubic-bezier(.45,.05,.3,1),visibility 0s}
+.note svg{width:92px;height:92px;margin-bottom:10px;fill:none;stroke:var(--yellow);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.note[data-k=wait] circle{stroke-dasharray:10 8.330;animation:turn 5s linear infinite;transform-origin:50% 50%}
+.note[data-k=done] circle{fill:var(--yellow)}
+.note path{stroke:var(--ink);stroke-width:6;stroke-dasharray:1;animation:draw .5s .1s cubic-bezier(.45,.05,.3,1) both}
+.note strong{font-size:clamp(1.75rem,2.6vw,2.375rem);font-weight:800;line-height:1.15;outline:0}
+.note p{margin:0;font-size:1.1875rem}
+@keyframes turn{to{transform:rotate(360deg)}} @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.send .other,.note .other{border:0;background:none;padding:12px 2px;font:inherit;color:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:var(--yellow)}
+html.still .note,html.still .note *{transition:none!important;animation:none!important}
 .send{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
 .send .other{border:0;background:none;padding:12px 2px;font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px;text-decoration-color:var(--yellow)}
 .send .other:hover{text-decoration-color:var(--ink)}
