@@ -5,7 +5,7 @@ const O={
  art:['מה מדפיסים',[['drops','טיפות'],['hearts','לבבות'],['twigs','ענפים'],['bolts','ברקים'],['stars','כוכבים'],['text','כיתוב']]],
  ink:['צבע ההדפס',[['#b4552a','חום אדמה'],['#1a1b1f','שחור'],['#2f55a4','כחול'],['#2f7d5b','ירוק'],['#e0567f','ורוד'],['#f2b632','צהוב'],['#ffffff','לבן']],1],
  cloth:['צבע הבד',[['#ffffff','לבן'],['#f3e3cd','שמנת'],['#c9d9ea','תכלת'],['#f3c4cc','ורוד'],['#8c9a72','זית'],['#c27a56','חמרה'],['#2a2c33','שחור']],1]};
-const S={item:'long',mode:'all',art:'drops',ink:'#b4552a',cloth:'#ffffff'};let word='',prog=1,raf=0;
+const S={item:'long',mode:'all',art:'drops',ink:'#b4552a',cloth:'#ffffff'};let word='',raf=0;
 $('#opts').innerHTML=Object.entries(O).map(([k,[t,v,c]])=>`<fieldset><legend>${t}</legend><div class="row">${v.map(([a,b])=>`<label class="op${c?' c':''}"${c?` style="--c:${a}" title="${b}"`:''}><input type="radio" name="${k}" value="${a}"${S[k]===a?' checked':''}${c?` aria-label="${b}"`:''}><span>${c?'':b}</span></label>`).join('')}</div></fieldset>`+
  (k==='art'?'<div class="extra" id="xt" hidden><input id="word" maxlength="16" placeholder="כתבו שם או מילה" aria-label="הכיתוב להדפסה"></div>':'')).join('');
 const cv=$('#cv'),cx=cv.getContext('2d'),off=document.createElement('canvas'),ox=off.getContext('2d');
@@ -26,12 +26,13 @@ function motif(c,x,y,s,rot){
   c.restore();
 }
 function paint(){
+  cancelAnimationFrame(raf);
   const g=W[S.item],b=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.round(b.width*d),h=Math.round(b.height*d);
   if(!g.complete||!g.naturalWidth||!w)return;
   if(cv.width!==w||cv.height!==h){cv.width=off.width=w;cv.height=off.height=h}
-  const k=Math.min(w*.97/g.width,h*.94/g.height),gw=g.width*k,gh=g.height*k,gx=(w-gw)/2,gy=(h-gh)/2,py=gy+gh*prog;
+  const k=Math.min(w*.97/g.width,h*.94/g.height),gw=g.width*k,gh=g.height*k,gx=(w-gw)/2,gy=(h-gh)/2;
   ox.globalCompositeOperation='source-over';ox.fillStyle=S.cloth;ox.fillRect(0,0,w,h);
-  ox.save();ox.beginPath();const y0=S.item==='bag'?gy+gh*.302:0;/* the bag's handles stay plain */ox.rect(0,y0,w,Math.max(0,py-y0));ox.clip();
+  ox.save();ox.beginPath();const y0=S.item==='bag'?gy+gh*.302:0;/* the bag's handles stay plain */ox.rect(0,y0,w,h-y0);ox.clip();
   if(S.mode==='one'){const c=CH[S.item];motif(ox,gx+gw*c[0],gy+gh*c[1],gw*c[2],0)}
   else{const big=S.art==='text',sp=w*(big?.125:S.art==='drops'?.047:.07),sz=sp*(big?.72:S.art==='drops'?.62:.56);let n=0;
     for(let r=0,y=gy-sp;y<gy+gh+sp;y+=sp*.86,r++)for(let x=gx-sp+(r%2?sp/2:0);x<gx+gw+sp;x+=sp){n++;const j=S.art==='drops'?.3:0;
@@ -41,15 +42,20 @@ function paint(){
   cx.globalCompositeOperation='source-over';cx.clearRect(0,0,w,h);cx.drawImage(off,0,0);
   cx.globalCompositeOperation='multiply';cx.drawImage(g,gx,gy,gw,gh);if(S.item==='long'||S.item==='short')cx.drawImage(g,gx,gy,gw,gh);
   cx.globalCompositeOperation='source-over';
-  if(prog<1){const t=h*.018,s=w*.13,sx=gx+(gw-s)*(.5-.5*Math.cos(prog*Math.PI*7));
-    cx.fillStyle='#1a1b1f';cx.fillRect(gx-w*.01,py-t/2,gw+w*.02,t);cx.fillStyle='#3d5078';cx.fillRect(sx,py-t*1.9,s,t*3.8);cx.fillStyle='#fff';for(let i=0;i<4;i++)cx.fillRect(sx+s*(.14+i*.2),py-t*.9,s*.1,t*.5)}
 }
-function print(){cancelAnimationFrame(raf);if(still()){prog=1;return paint()}
-  const t0=performance.now();(function f(t){prog=Math.min(1,Math.max(0,(t-t0)/1500));paint();if(prog<1)raf=requestAnimationFrame(f)})(t0)}
+/* every choice fades softly from the garment as it was to the new one */
+const was=document.createElement('canvas'),now=document.createElement('canvas');
+const keep=c=>{c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0)};
+function change(){if(still())return paint();
+  keep(was);paint();keep(now);const t0=performance.now();
+  (function f(t){const p=Math.min(1,Math.max(0,(t-t0)/400)),e=p*p*(3-2*p);
+    cx.globalCompositeOperation='source-over';cx.clearRect(0,0,cv.width,cv.height);
+    if(p<1){cx.globalAlpha=1-e;cx.drawImage(was,0,0);cx.globalCompositeOperation='lighter'}
+    cx.globalAlpha=e;cx.drawImage(now,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
+    if(p<1)raf=requestAnimationFrame(f)})(t0)}
 $('#opts').addEventListener('change',e=>{const n=e.target.name;if(!(n in S))return;S[n]=e.target.value;
   if(n==='art'){$('#xt').hidden=S.art!=='text'}
-  n==='cloth'?(cancelAnimationFrame(raf),prog=1,paint()):print()});
-$('#word').oninput=e=>{word=e.target.value.trim();cancelAnimationFrame(raf);prog=1;paint()};
+  change()});
+$('#word').oninput=e=>{word=e.target.value.trim();paint()};
 new ResizeObserver(paint).observe(cv);document.fonts.load('800 40px Assistant','אבג').then(paint);
-const lo=new IntersectionObserver(es=>{if(es[0].isIntersecting){lo.disconnect();print()}},{threshold:.45});lo.observe(cv);
 
